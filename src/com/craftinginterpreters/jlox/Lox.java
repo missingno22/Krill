@@ -1,0 +1,87 @@
+package com.craftinginterpreters.jlox;
+
+import java.io.BufferedReader;
+import java.io.IOException;
+import java.io.InputStreamReader;
+import java.nio.charset.Charset;
+import java.nio.file.Files;
+import java.nio.file.Paths;
+import java.util.List;
+
+
+// com.craftinginterpreters.jlox.Lox class is the main class for our compiler
+public class Lox {
+    static boolean hadError = false;
+    // Our main function detects how many args are inputted and runs either runFile or runPrompt.
+    public static void main(String[] args) throws IOException {
+
+        // Throws error if too many arguments are inputted
+        if (args.length > 1) {
+            System.out.println("Usage: jlox [script]");
+            System.exit(64);
+
+        }
+        // Runs a file if one arguement is detected
+        else if (args.length == 1) {
+            runFile(args[0]);
+
+        }
+        // Runs a prompt if there are none
+        else {
+            runPrompt();
+        }
+    }
+
+    // Wrapper for the run function to read a file
+    private static void runFile(String path) throws IOException {
+        if (hadError) {
+            System.exit(65);
+        }
+        // Reads all bytes in a file then sends it to run
+        byte[] bytes = Files.readAllBytes(Paths.get(path));
+        run(new String(bytes, Charset.defaultCharset()));
+
+    }
+
+    // We set up the reader from the terminal
+    private static void runPrompt() throws IOException {
+        InputStreamReader input = new InputStreamReader(System.in);
+        BufferedReader reader = new BufferedReader(input);
+
+        // We request input until the CTRL+D command is hit which returns Null terminating this function
+        for (;;) {
+            System.out.print("> ");
+            String line = reader.readLine();
+            if (line == null) break;
+            run(line);
+            hadError = false;
+        }
+    }
+
+    // Scans through each
+    private static void run(String source) {
+        // Sends the source code to our self-made scanner
+        Scanner scanner = new Scanner(source);
+        List<Token> tokens = scanner.scanTokens();
+
+        // For now, we just display the type and the literal to test
+        for (Token token : tokens) {
+            System.out.println(token.type + " " + token.lexeme + " " + token.line);
+        }
+    }
+
+    // When we detect an error we report it with a line
+    static void error(int line, String message) {
+        report(line, "", message);
+    }
+
+    // Reports the error by sending an error with the line and the message
+    private static void report(int line, String where, String message) {
+       System.err.println("[line " + line + "] Error " + where + ": " + message);
+       // The code won't try to run anymore
+       hadError = true;
+
+    }
+
+
+}
