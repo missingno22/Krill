@@ -1,6 +1,4 @@
-package com.craftinginterpreters.jlox;
-
-import com.craftinginterpreters.jlox.TokenType.*;
+package com.craftinginterpreters.jkrill;
 
 import java.util.ArrayList;
 import java.util.HashMap;

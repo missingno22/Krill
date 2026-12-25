@@ -1,4 +1,4 @@
-package com.craftinginterpreters.jlox;
+package com.craftinginterpreters.jkrill;
 
 public class Token {
     final TokenType type;

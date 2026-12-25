@@ -1,4 +1,4 @@
-package com.craftinginterpreters.jlox;
+package com.craftinginterpreters.jkrill;
 
 enum TokenType {
     // Single-character tokens.
