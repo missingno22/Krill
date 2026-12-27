@@ -1,0 +1,22 @@
+expression -> literal | unary | binary | grouping;
+
+literal -> NUMBER | STRING | "true" | "false" | "nil" ;
+grouping -> "(" expression ")";
+unary -> ("!" | "-") expression;
+operator -> "==" | "!=" | "<" | "<= | ">" | ">=" |
+            "+" | "-" | "*" | "/" ;
+binary -> expression operator expression;
+
+expr → expr ( "(" ( expr ( "," expr )* )? ")" | "." IDENTIFIER )+
+     | IDENTIFIER
+     | NUMBER
+
+
+expr -> expr "()." IDENTIFIER;
+expr -> expr "()." NUMBER;
+expr -> expr "(" expr ")." IDENTIFIER;
+expr -> expr "(" expr")." NUMBER;
+expr -> expr "(" ,expr") expr
+
+
+
