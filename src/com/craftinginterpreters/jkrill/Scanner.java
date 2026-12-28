@@ -21,6 +21,7 @@ public class Scanner {
 
     private static final Map<String, TokenType> keywords;
 
+    // Our keyword list of each token type and it's corresponding keyword.
     static {
         keywords = new HashMap<>();
         keywords.put("and",    TokenType.AND);
@@ -177,33 +178,39 @@ public class Scanner {
         tokens.add(new Token(type, text, literal, line));
     }
 
+    // This function ensures we are not at the end and then checks if the given char is equal to current char.
+    // If it is we "consume" our current char and move forward.
     private boolean match(char expected) {
         if (isAtEnd()) return false;
         if (source.charAt(current) != expected) return false;
 
         current++;
         return true;
-
-
     }
 
+    // Checks the next char if we are not at the end of our source.
     private char peek() {
         if (isAtEnd()) return '\0';
         return source.charAt(current);
     }
 
+    // Activated when we find a " to see if it's a proper string
     private void string() {
+        // When the next char is not a quotation, and we are not at the end we advance.
+        // New lines cause our line to shift
         while (peek() != '"' && !isAtEnd()) {
             if (peek() == '\n') line++;
             advance();
         }
 
+        // When we break out of the while loop if we are at the end of our file without a following quote we
+        // call an unterminated string error.
         if (isAtEnd()) {
             Lox.error(line, "Unterminated string.");
             return;
         }
 
-        // The closing ".
+        // Consumes the closing "
         advance();
 
         // Trim the surrounding quotes.
@@ -215,9 +222,11 @@ public class Scanner {
         return c >= '0' && c <= '9';
     }
 
+    // If a digit begins we skip until we find a non-digit char or a .
     private void number() {
         while (isDigit(peek())) advance();
 
+        // We do the same process again after the . to finish both sides of the floating point number
         if (peek() == '.' && isDigit(peekNext())) {
             advance();
             while (!isAtEnd() && isDigit(peek())) {
@@ -226,9 +235,11 @@ public class Scanner {
 
             }
         }
+        // We add a token for our entire number
         addToken(TokenType.NUMBER, Double.parseDouble(source.substring(start, current)));
     }
 
+    // Checks the next character after the one we are currently on.
     private char peekNext() {
         if (current + 1 >= source.length()) {
             return '\0';
@@ -237,6 +248,7 @@ public class Scanner {
         return source.charAt(current + 1);
     }
 
+    // Checks if a char is a valid value between a-z and A-Z or an underscore.
     private boolean isAlpha(char c) {
         return (c >= 'a' && c <= 'z') ||
                 (c >= 'A' && c <= 'Z') ||
@@ -244,16 +256,22 @@ public class Scanner {
 
     }
 
+    // Checks if our character is a number or is a value between a-z and A-Z or an underscore.
     private boolean isAlphaNumeric(char c) {
         return isDigit(c) || isAlpha(c);
     }
 
+    // An identifier is a longer string of characters that could be a defined type or it could be a name
     private void identifier() {
+        // We advance until we find a non-alphanumeric number (most likely a space).
         while (isAlphaNumeric(peek())) advance();
 
+        // We create a substring of our identifier to note down the name.
         String text = source.substring(start, current);
         TokenType type = keywords.get(text);
+        // If we cannot find a proper type then we have found an identifier
         if (type == null) type = TokenType.IDENTIFIER;
+        // Add the token.
         addToken(type);
     }
 
