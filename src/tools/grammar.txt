@@ -1,3 +1,4 @@
+# GRAMMAR 1
 expression -> literal | unary | binary | grouping;
 
 literal -> NUMBER | STRING | "true" | "false" | "nil" ;
@@ -18,3 +19,18 @@ expr -> NUMBER
 
 args -> expr
 args -> expr, args
+
+# GRAMMAR 2
+expression     → comma ;
+comma          -> ternary ("," ternary)* ;
+ternary        → equality ("?" expression ":" ternary)? ;
+equality       → comparison ( ( "!=" | "==" ) comparison )* ;
+comparison     → term ( ( ">" | ">=" | "<" | "<=" ) term )* ;
+term           → factor ( ( "-" | "+" ) factor )* ;
+factor         → unary ( ( "/" | "*" ) unary )* ;
+unary          → ( "!" | "-" ) unary
+               | primary ;
+primary        → NUMBER | STRING | "true" | "false" | "nil"
+               | "(" expression ")" ;
+
+

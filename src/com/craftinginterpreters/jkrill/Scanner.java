@@ -99,6 +99,12 @@ public class Scanner {
             case '*':
                 addToken(TokenType.STAR);
                 break;
+            case '?':
+                addToken(TokenType.QUESTION_MARK);
+                break;
+            case ':':
+                addToken(TokenType.COLON);
+                break;
 
             // Double case examples
             case '!':
@@ -113,6 +119,7 @@ public class Scanner {
             case '>':
                 addToken(match('=') ? TokenType.GREATER_EQUAL : TokenType.GREATER);
                 break;
+
             // Comments and Division
             case '/':
                 if (match('/')) {

@@ -31,6 +31,13 @@ class ReversePolarPrinter implements Expr.Visitor<String> {
 
     }
 
+    // Dummy function as ternary operators do not fit within RPN
+    @Override
+    public String visitTernaryExpr(Expr.Ternary expr) {
+        return null;
+    }
+
+
     @Override
     public String visitUnaryExpr(Expr.Unary expr) {
         return convert(expr.operator.lexeme, expr.right);
@@ -57,6 +64,8 @@ class ReversePolarPrinter implements Expr.Visitor<String> {
 
         return builder.toString();
     }
+
+
 
     public static void main(String[] args) {
         Expr expression = new Expr.Binary(

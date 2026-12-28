@@ -21,7 +21,7 @@ public class Lox {
             System.exit(64);
 
         }
-        // Runs a file if one arguement is detected
+        // Runs a file if one argument is detected
         else if (args.length == 1) {
             runFile(args[0]);
 
@@ -64,10 +64,22 @@ public class Lox {
         Scanner scanner = new Scanner(source);
         List<Token> tokens = scanner.scanTokens();
 
-        // For now, we just display the type and the literal to test
+        /*
+        // This tests our scanner to make sure we get the correct tokens.
         for (Token token : tokens) {
-            System.out.println(token.type + " " + token.lexeme + " " + token.line);
+            System.out.println(token.lexeme + " " + token.line);
         }
+        */
+
+
+        //This tests our parser to make sure we parse the correct Syntax Trees
+        Parser parser = new Parser(tokens);
+        Expr expression = parser.parse();
+
+        if(hadError) return;
+
+        System.out.println(new AstPrinter().print(expression));
+
     }
 
     // When we detect an error we report it with a line
@@ -81,6 +93,15 @@ public class Lox {
        // The code won't try to run anymore
        hadError = true;
 
+    }
+
+    static void error(Token token, String message) {
+        if (token.type == TokenType.EOF) {
+            report(token.line, " at end", message);
+        }
+        else {
+            report(token.line, " at '" + token.lexeme + "'", message);
+        }
     }
 
 

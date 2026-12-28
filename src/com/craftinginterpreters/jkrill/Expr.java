@@ -17,6 +17,7 @@ public abstract class Expr {
     R visitGroupingExpr(Grouping expr);
     R visitLiteralExpr(Literal expr);
     R visitUnaryExpr(Unary expr);
+    R visitTernaryExpr(Ternary expr);
   }
 
   // All of our subclasses override to accept to pass themselves to the visitor.
@@ -86,6 +87,23 @@ public abstract class Expr {
     final Expr right;
   }
 
+  static class Ternary extends Expr {
+    Ternary(Token operator, Expr first, Expr second, Expr third) {
+      this.operator = operator;
+      this.first = first;
+      this.second = second;
+      this.third = third;
+    }
+
+    @Override
+    <R> R accept(Visitor<R> visitor) { return visitor.visitTernaryExpr(this); }
+
+    final Token operator;
+    final Expr first;
+    final Expr second;
+    final Expr third;
+
+  }
   // Ensures that the call works without a set datatype.
   abstract <R> R accept(Visitor<R> visitor);
 }
