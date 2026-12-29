@@ -1,7 +1,5 @@
 package com.craftinginterpreters.jkrill;
 
-import com.craftinginterpreters.jkrill.TokenType.*;
-
 import java.util.List;
 
 public class Parser {
@@ -121,9 +119,10 @@ public class Parser {
     private Expr term() {
         Expr expr = factor();
 
-        while (match(TokenType.STAR, TokenType.SLASH)) {
+        while (match(TokenType.PLUS, TokenType.MINUS)) {
             Token operator = previous();
             Expr right = factor();
+
             expr = new Expr.Binary(expr, operator, right);
         }
 
@@ -134,7 +133,7 @@ public class Parser {
     private Expr factor() {
         Expr expr = unary();
 
-        while(match(TokenType.PLUS, TokenType.MINUS)) {
+        while(match(TokenType.STAR, TokenType.SLASH)) {
             Token operator = previous();
             Expr right = unary();
             expr = new Expr.Binary(expr, operator, right);
@@ -169,11 +168,28 @@ public class Parser {
             return new Expr.Grouping(expr);
         }
 
+        if (match(TokenType.PLUS)) {
+            error(previous(), "Expected Literal.");
+            factor();
+            return new Expr.Literal(null);
+
+        }
+
+        else if (match(TokenType.STAR, TokenType.SLASH)) {
+            error(previous(), "Expected Literal.");
+            unary();
+            return new Expr.Literal(null);
+        }
+
+
         throw error(peek(), "Expected Expression.");
     }
 
-    private Token consume(TokenType type, String message) {
-        if (check(type)) return advance();
+    private void consume(TokenType type, String message) {
+        if (check(type)) {
+            advance();
+            return;
+        }
 
         throw error(peek(), message);
 

@@ -11,7 +11,9 @@ import java.util.List;
 
 // com.craftinginterpreters.jlox.Lox class is the main class for our compiler
 public class Lox {
+    static Interpreter interpreter = new Interpreter();
     static boolean hadError = false;
+    static boolean hadRuntimeError = false;
     // Our main function detects how many args are inputted and runs either runFile or runPrompt.
     public static void main(String[] args) throws IOException {
 
@@ -76,9 +78,10 @@ public class Lox {
         Parser parser = new Parser(tokens);
         Expr expression = parser.parse();
 
-        if(hadError) return;
+        if(hadError) System.exit(65);
+        if (hadRuntimeError) System.exit(70);
 
-        System.out.println(new AstPrinter().print(expression));
+        interpreter.interpret(expression);
 
     }
 
@@ -102,6 +105,12 @@ public class Lox {
         else {
             report(token.line, " at '" + token.lexeme + "'", message);
         }
+    }
+
+    static void runtimeError(RuntimeError error) {
+        System.err.println(error.getMessage() +
+                "\n[line " + error.token.line + "]");
+        hadRuntimeError = true;
     }
 
 
