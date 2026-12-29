@@ -18,6 +18,11 @@ class ReversePolarPrinter implements Expr.Visitor<String> {
     }
 
     @Override
+    public String visitAssignExpr(Expr.Assign expr) {
+        return "";
+    }
+
+    @Override
     public String visitGroupingExpr(Expr.Grouping expr) {
         return convert("", expr.expression);
     }
@@ -35,6 +40,11 @@ class ReversePolarPrinter implements Expr.Visitor<String> {
     @Override
     public String visitTernaryExpr(Expr.Ternary expr) {
         return null;
+    }
+
+    @Override
+    public String visitVariableExpr(Expr.Variable expr) {
+        return "";
     }
 
 

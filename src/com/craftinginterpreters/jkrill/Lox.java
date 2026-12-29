@@ -76,12 +76,12 @@ public class Lox {
 
         //This tests our parser to make sure we parse the correct Syntax Trees
         Parser parser = new Parser(tokens);
-        Expr expression = parser.parse();
+        List<Stmt> statements = parser.parse();
 
         if(hadError) System.exit(65);
         if (hadRuntimeError) System.exit(70);
 
-        interpreter.interpret(expression);
+        interpreter.interpret(statements);
 
     }
 
