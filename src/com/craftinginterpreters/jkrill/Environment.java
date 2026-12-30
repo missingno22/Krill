@@ -6,6 +6,7 @@ import java.util.Map;
 public class Environment {
     private final Map<String, Object> values = new HashMap<>();
     final Environment enclosing;
+    static final Object UNINITIALIZED = new Object();
 
     Environment(Environment enclosing) {
        this.enclosing = enclosing;
@@ -19,7 +20,7 @@ public class Environment {
 
     Object get(Token name) {
         if (values.containsKey(name.lexeme)) {
-            if (values.get(name.lexeme) == null) {
+            if (values.get(name.lexeme) == UNINITIALIZED) {
                 throw new RuntimeError(name, "Unable to call undeclared variable");
             }
             return values.get(name.lexeme);
