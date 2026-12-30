@@ -221,6 +221,7 @@ class Interpreter implements Expr.Visitor<Object>,
         if (stmt.initializer != null) {
             value = evaluate(stmt.initializer);
         }
+
         environment.define(stmt.name.lexeme, value);
         return null;
     }
