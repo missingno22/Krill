@@ -23,7 +23,6 @@ public class Parser {
         return statements;
     }
 
-
     private Expr expression() {
         return assignment();
     }

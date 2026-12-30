@@ -55,9 +55,30 @@ public class Lox {
             System.out.print("> ");
             String line = reader.readLine();
             if (line == null) break;
-            run(line);
+            runLine(line);
             hadError = false;
         }
+    }
+
+    private static void runLine(String source) {
+        Scanner scanner = new Scanner(source);
+        List<Token> tokens = scanner.scanTokens();
+
+        Parser parser = new Parser(tokens);
+        List<Stmt> statements = parser.parse();
+
+        if(hadError) System.exit(65);
+        if (hadRuntimeError) System.exit(70);
+
+        for (int i = 0; i < statements.size(); i++) {
+            if (statements.get(i) instanceof Stmt.Expression expr) {
+                statements.set(i, new Stmt.Print(expr.expression));
+            }
+        }
+
+        interpreter.interpret(statements);
+
+
     }
 
     // Scans through each
