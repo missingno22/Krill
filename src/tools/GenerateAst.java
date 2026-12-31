@@ -21,14 +21,19 @@ public class GenerateAst {
                 "Literal  : Object value",
                 "Unary    : Token operator, Expr right",
                 "Ternary  : Token operator, Expr first, Expr second, Expr third",
-                "Variable : Token name"
+                "Variable : Token name",
+                "Logical  : Expr left, Token operator, Expr right",
+                "Call       : Expr callee, Token paren, List<Expr> arguments"
         ));
 
         defineAst(outputDir, "Stmt", Arrays.asList(
                 "Block      : List<Stmt> statements",
                 "Expression : Expr expression",
                 "Print      : Expr expression",
-                "Var        : Token name, Expr initializer"
+                "Var        : Token name, Expr initializer",
+                "If         : Expr condition, Stmt thenBranch, Stmt elseBranch",
+                "While      : Expr condition, Stmt body",
+                "Break      : Token name"
         ));
     }
 

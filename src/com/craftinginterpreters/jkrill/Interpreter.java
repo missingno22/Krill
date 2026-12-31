@@ -1,6 +1,7 @@
 package com.craftinginterpreters.jkrill;
 
 
+import java.util.ArrayList;
 import java.util.List;
 
 class Interpreter implements Expr.Visitor<Object>,
@@ -16,35 +17,35 @@ class Interpreter implements Expr.Visitor<Object>,
         switch (expr.operator.type) {
             case GREATER:
                 checkNumberOperands(expr.operator, left, right);
-                return (double)left > (double)right;
+                return (double) left > (double) right;
             case LESS:
                 checkNumberOperands(expr.operator, left, right);
-                return (double)left < (double)right;
+                return (double) left < (double) right;
             case GREATER_EQUAL:
                 checkNumberOperands(expr.operator, left, right);
-                return (double)left >= (double)right;
+                return (double) left >= (double) right;
             case LESS_EQUAL:
                 checkNumberOperands(expr.operator, left, right);
-                return (double)left <= (double)right;
+                return (double) left <= (double) right;
             case BANG_EQUAL:
                 return !isEqual(left, right);
             case EQUAL_EQUAL:
                 return isEqual(left, right);
             case MINUS:
                 checkNumberOperands(expr.operator, left, right);
-                return (double)left - (double)right;
+                return (double) left - (double) right;
             case SLASH:
                 checkNumberOperands(expr.operator, left, right);
-                if ((double)right == 0) {
+                if ((double) right == 0) {
                     throw new RuntimeError(expr.operator, "Cannot divide by 0.");
                 }
-                return (double)left / (double)right;
+                return (double) left / (double) right;
             case PLUS:
                 if (left instanceof String && right instanceof String) {
-                    return left + (String)right;
+                    return left + (String) right;
                 }
                 if (left instanceof Double && right instanceof Double) {
-                    return (double)left + (double)right;
+                    return (double) left + (double) right;
                 }
 
                 if (left instanceof String) {
@@ -58,7 +59,7 @@ class Interpreter implements Expr.Visitor<Object>,
                 throw new RuntimeError(expr.operator, "Operands must contain a string or two numbers");
 
             case STAR:
-                return (double)left * (double)right;
+                return (double) left * (double) right;
 
         }
 
@@ -90,7 +91,7 @@ class Interpreter implements Expr.Visitor<Object>,
         switch (expr.operator.type) {
             case MINUS:
                 checkNumberOperand(expr.operator, right);
-                return -(double)right;
+                return -(double) right;
             case BANG:
                 return !isTruthy(right);
         }
@@ -104,7 +105,7 @@ class Interpreter implements Expr.Visitor<Object>,
         Object third = evaluate(expr.third);
 
         if (first instanceof Boolean) {
-            if ((Boolean)first) {
+            if ((Boolean) first) {
                 return second;
             }
             return third;
@@ -117,6 +118,38 @@ class Interpreter implements Expr.Visitor<Object>,
         return environment.get(expr.name);
     }
 
+    @Override
+    public Object visitLogicalExpr(Expr.Logical expr) {
+        Object left = evaluate(expr.left);
+
+        if (expr.operator.type == TokenType.OR) {
+            if (isTruthy(left)) return left;
+        } else {
+            if (!isTruthy(left)) return left;
+        }
+
+        return evaluate(expr.right);
+    }
+
+    @Override
+    public Object visitCallExpr(Expr.Call expr) {
+        Object callee = evaluate(expr.callee);
+
+        List<Object> arguments = new ArrayList<>();
+
+        for (Expr argument : expr.arguments) {
+            arguments.add(evaluate(argument));
+        }
+
+        if (!(callee instanceof LoxCallable)) {
+            throw new RuntimeError(expr.paren, "Can only call functions and classes");
+        }
+
+        LoxCallable function = (LoxCallable)callee;
+        return function.call(this, arguments);
+
+    }
+
     private Object evaluate(Expr expr) {
         return expr.accept(this);
     }
@@ -124,7 +157,7 @@ class Interpreter implements Expr.Visitor<Object>,
     private boolean isTruthy(Object object) {
         if (object == null) return false;
         if (object instanceof Boolean) {
-            return (Boolean)object;
+            return (Boolean) object;
         }
         return true;
 
@@ -224,4 +257,34 @@ class Interpreter implements Expr.Visitor<Object>,
         environment.define(stmt.name.lexeme, value);
         return null;
     }
+
+    @Override
+    public Void visitIfStmt(Stmt.If stmt) {
+        if (isTruthy(evaluate(stmt.condition))) {
+            execute(stmt.thenBranch);
+        } else if (stmt.elseBranch != null) {
+            execute(stmt.elseBranch);
+        }
+
+        return null;
+
+    }
+
+    @Override
+    public Void visitWhileStmt(Stmt.While stmt) {
+        while (isTruthy(evaluate(stmt.condition))) {
+            execute(stmt.body);
+        }
+
+        return null;
+    }
+
+    @Override
+    public Void visitBreakStmt(Stmt.Break stmt) {
+
+
+
+        return null;
+    }
 }
+
