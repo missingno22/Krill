@@ -1,0 +1,9 @@
+package com.craftinginterpreters.jkrill;
+
+public class Break extends RuntimeException{
+
+    Break() {
+        super(null, null, false, false);
+    }
+
+}

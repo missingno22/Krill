@@ -26,7 +26,7 @@ public class Parser {
     }
 
     private Expr expression() {
-        return assignment();
+        return comma();
     }
 
     private Stmt declaration() {
@@ -106,6 +106,8 @@ public class Parser {
         if (loopDepth == 0) {
             throw error(name, "Break must be used within loop");
         }
+
+        consume(TokenType.SEMICOLON, "Expected ';' after break statement.");
 
         return new Stmt.Break(name);
     }
@@ -211,7 +213,7 @@ public class Parser {
     }
 
     private Expr assignment() {
-        Expr expr = or();
+        Expr expr = ternary();
 
         if (match(TokenType.EQUAL)) {
             Token equals = previous();
@@ -241,11 +243,11 @@ public class Parser {
     }
 
     private Expr and() {
-        Expr expr = comma();
+        Expr expr = comparison();
 
         while (match(TokenType.AND)) {
             Token operator = previous();
-            Expr right = comma();
+            Expr right = comparison();
             expr = new Expr.Logical(expr, operator, right);
         }
 
@@ -253,11 +255,11 @@ public class Parser {
     }
 
     private Expr comma() {
-        Expr expr = ternary();
+        Expr expr = assignment();
 
         while (match(TokenType.COMMA)) {
             Token operator = previous();
-            Expr right = ternary();
+            Expr right = comma();
             expr = new Expr.Binary(expr, operator, right);
         }
 
@@ -265,7 +267,7 @@ public class Parser {
     }
 
     private Expr ternary() {
-        Expr expr = equality();
+        Expr expr = or();
 
         if (match(TokenType.QUESTION_MARK)) {
             Token operator = previous();
@@ -395,7 +397,7 @@ public class Parser {
                 if (arguments.size() > 255) {
                     error(peek(), "Cannot have greater than 255 arguments.");
                 }
-                arguments.add(expression());
+                arguments.add(assignment());
             } while(match(TokenType.COMMA));
         }
 
@@ -412,7 +414,6 @@ public class Parser {
         if (match(TokenType.STRING, TokenType.NUMBER)) {
             return new Expr.Literal(previous().literal);
         }
-
         if (match(TokenType.IDENTIFIER)) {
             return new Expr.Variable(previous());
         }

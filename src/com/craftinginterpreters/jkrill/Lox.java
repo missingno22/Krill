@@ -67,7 +67,12 @@ public class Lox {
         Parser parser = new Parser(tokens);
         List<Stmt> statements = parser.parse();
 
-        if(hadError) System.exit(65);
+        if (hadError) return;
+
+        Resolver resolver = new Resolver(interpreter);
+        resolver.resolve(statements);
+
+        if(hadError) return;
         if (hadRuntimeError) System.exit(70);
 
         for (int i = 0; i < statements.size(); i++) {
@@ -75,6 +80,7 @@ public class Lox {
                 statements.set(i, new Stmt.Print(expr.expression));
             }
         }
+
 
         interpreter.interpret(statements);
 
@@ -98,6 +104,9 @@ public class Lox {
         //This tests our parser to make sure we parse the correct Syntax Trees
         Parser parser = new Parser(tokens);
         List<Stmt> statements = parser.parse();
+
+        Resolver resolver = new Resolver(interpreter);
+        resolver.resolve(statements);
 
         if(hadError) System.exit(65);
         if (hadRuntimeError) System.exit(70);

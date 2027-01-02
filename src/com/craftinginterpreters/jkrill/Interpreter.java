@@ -2,13 +2,16 @@ package com.craftinginterpreters.jkrill;
 
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 class Interpreter implements Expr.Visitor<Object>,
                              Stmt.Visitor<Void> {
 
     final Environment globals = new Environment();
     private Environment environment = globals;
+    private final Map<Expr, Integer> locals = new HashMap<>();
 
     Interpreter() {
         globals.define("clock", new LoxCallable() {
@@ -87,7 +90,13 @@ class Interpreter implements Expr.Visitor<Object>,
     @Override
     public Object visitAssignExpr(Expr.Assign expr) {
         Object value = evaluate(expr.value);
-        environment.assign(expr.name, value);
+
+        Integer distance = locals.get(expr);
+        if (distance != null) {
+            environment.assignAt(distance, expr.name, value);
+        } else {
+            globals.assign(expr.name, value);
+        }
         return value;
     }
 
@@ -118,22 +127,31 @@ class Interpreter implements Expr.Visitor<Object>,
     @Override
     public Object visitTernaryExpr(Expr.Ternary expr) {
         Object first = evaluate(expr.first);
-        Object second = evaluate(expr.second);
-        Object third = evaluate(expr.third);
 
         if (first instanceof Boolean) {
             if ((Boolean) first) {
-                return second;
+                return evaluate(expr.second);
             }
-            return third;
+            return evaluate(expr.third);
         }
         throw new RuntimeError(expr.operator, "Ternary must start with boolean");
     }
 
     @Override
     public Object visitVariableExpr(Expr.Variable expr) {
-        return environment.get(expr.name);
+
+        return lookupVariable(expr.name, expr);
     }
+
+    private Object lookupVariable(Token name, Expr expr) {
+        Integer distance = locals.get(expr);
+        if (distance != null) {
+            return environment.getAt(distance, name.lexeme);
+        } else {
+            return globals.get(name);
+        }
+    }
+
 
     @Override
     public Object visitLogicalExpr(Expr.Logical expr) {
@@ -188,7 +206,7 @@ class Interpreter implements Expr.Visitor<Object>,
     }
 
     private boolean isEqual(Object a, Object b) {
-        if (a == null && b == null) return false;
+        if (a == null && b == null) return true;
         if (a == null) return false;
 
         return a.equals(b);
@@ -312,7 +330,11 @@ class Interpreter implements Expr.Visitor<Object>,
     @Override
     public Void visitWhileStmt(Stmt.While stmt) {
         while (isTruthy(evaluate(stmt.condition))) {
-            execute(stmt.body);
+            try {
+                execute(stmt.body);
+            } catch (Break b) {
+                return null;
+            }
         }
 
         return null;
@@ -320,10 +342,11 @@ class Interpreter implements Expr.Visitor<Object>,
 
     @Override
     public Void visitBreakStmt(Stmt.Break stmt) {
+        throw new Break();
+    }
 
-
-
-        return null;
+    void resolve(Expr expr, int depth) {
+        locals.put(expr, depth);
     }
 }
 
