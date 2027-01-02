@@ -7,6 +7,10 @@ public class Environment {
     private final Map<String, Object> values = new HashMap<>();
     final Environment enclosing;
 
+    Environment() {
+        enclosing = null;
+    }
+
     Environment(Environment enclosing) {
        this.enclosing = enclosing;
     }
